@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints - SecureHeal</title>
+    <style>
+        /* Dashboard Styles */
+        :root {
+          --sidebar-width: 250px;
+          --sidebar-collapsed-width: 70px;
+          --header-height: 70px;
+          --primary-color: #6c63ff;
+          --primary-dark: #5a52d9;
+          --primary-light: #8a84ff;
+          --secondary-color: #ff6b6b;
+          --accent-color: #4ecdc4;
+          --background-dark: #121212;
+          --background-light: #1e1e1e;
+          --background-lighter: #2d2d2d;
+          --text-primary: #ffffff;
+          --text-secondary: #d1d1d1;
+          --text-tertiary: #a0a0a0;
+          --border-color: #333333;
+          --success-color: #4ecdc4;
+          --warning-color: #ffbe0b;
+          --danger-color: #ff6b6b;
+          --info-color: #3a86ff;
+          --shadow-color: rgba(0, 0, 0, 0.3);
+          --card-bg: #1e1e1e;
+          --input-bg: #2d2d2d;
+          --transition-speed: 0.3s;
+          --stat-value-color: #ffffff;
+        }
+
+        .dashboard-body {
+          background-color: var(--background-dark);
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          overflow-x: hidden;
+        }
+
+        .dashboard-container {
+          display: flex;
+          flex: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+          width: var(--sidebar-width);
+          background-color: var(--background-light);
+          border-right: 1px solid var(--border-color);
+          height: 100vh;
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 100;
+          transition: width var(--transition-speed) ease;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .sidebar.collapsed {
+          width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar-header {
+          height: var(--header-height);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 1.5rem;
+          border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header .logo {
+          display: flex;
+          align-items: center;
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: var(--text-primary);
+          overflow: hidden;
+        }
+
+        .sidebar-header .logo i {
+          color: var(--primary-color);
+          margin-right: 0.75rem;
+          font-size: 1.5rem;
+        }
+
+        .sidebar-toggle {
+          background: none;
+          border: none;
+          color: var(--text-secondary);
+          font-size: 1.25rem;
+          cursor: pointer;
+          transition: color var(--transition-speed) ease;
+        }
+
+        .sidebar-toggle:hover {
+          color: var(--text-primary);
+        }
+
+        .sidebar-content {
+          flex: 1;
+          overflow-y: auto;
+          padding: 1.5rem 0;
+        }
+
+        .sidebar-menu ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        .sidebar-menu li {
+          margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+          display: flex;
+          align-items: center;
+          padding: 0.75rem 1.5rem;
+          color: var(--text-secondary);
+          text-decoration: none;
+          transition: all var(--transition-speed) ease;
+          border-left: 3px solid transparent;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+
+        .sidebar-menu a i {
+          font-size: 1.25rem;
+          margin-right: 1rem;
+          min-width: 1.25rem;
+          text-align: center;
+        }
+
+        .sidebar-menu a:hover {
+          color: var(--text-primary);
+          background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-menu li.active a {
+          color: var(--primary-color);
+          background-color: rgba(108, 99, 255, 0.1);
+          border-left-color: var(--primary-color);
+        }
+
+        .sidebar.collapsed .sidebar-menu a span {
+          opacity: 0;
+          width: 0;
+        }
+
+        .sidebar-footer {
+          padding: 1.5rem;
+          border-top: 1px solid var(--border-color);
+        }
+
+        .logout-btn {
+          display: flex;
+          align-items: center;
+          color: var(--text-secondary);
+          text-decoration: none;
+          transition: color var(--transition-speed) ease;
+        }
+
+        .logout-btn i {
+          font-size: 1.25rem;
+          margin-right: 1rem;
+        }
+
+        .logout-btn:hover {
+          color: var(--danger-color);
+        }
+
+        .sidebar.collapsed .logout-btn span {
+          display: none;
+        }
+
+        /* Dashboard Main Content */
+        .dashboard-main {
+          flex: 1;
+          margin-left: var(--sidebar-width);
+          transition: margin-left var(--transition-speed) ease;
+        }
+
+        .sidebar.collapsed ~ .dashboard-main {
+          margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* Dashboard Header */
+        .dashboard-header {
+          height: var(--header-height);
+          background-color: var(--background-light);
+          border-bottom: 1px solid var(--border-color);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 1.5rem;
+          position: sticky;
+          top: 0;
+          z-index: 99;
+        }
+
+        .header-search {
+          position: relative;
+          width: 300px;
+        }
+
+        .header-search i {
+          position: absolute;
+          left: 1rem;
+          top: 50%;
+          transform: translateY(-50%);
+          color: var(--text-tertiary);
+        }
+
+        .header-search input {
+          width: 100%;
+          padding: 0.5rem 1rem 0.5rem 2.5rem;
+          border-radius: 2rem;
+          background-color: var(--background-lighter);
+          border: 1px solid var(--border-color);
+          color: var(--text-primary);
+          transition: border-color var(--transition-speed) ease;
+        }
+
+        .header-search input:focus {
+          outline: none;
+          border-color: var(--primary-color);
+        }
+
+        .header-actions {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .user-profile {
+          position: relative;
+        }
+
+        .profile-btn {
+          background: none;
+          border: none;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          cursor: pointer;
+          padding: 0.5rem;
+          border-radius: 0.375rem;
+          transition: background-color var(--transition-speed) ease;
+        }
+
+        .profile-btn:hover {
+          background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .profile-btn img {
+          width: 2.5rem;
+          height: 2.5rem;
+          border-radius: 50%;
+          object-fit: cover;
+        }
+
+        .profile-btn span {
+          color: var(--text-primary);
+          font-weight: 500;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+          padding: 2rem;
+        }
+
+        .page-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 2rem;
+          color: white;
+        }
+
+        .page-header h1 {
+          margin: 0;
+          font-size: 1.75rem;
+        }
+
+        .page-actions {
+          display: flex;
+          gap: 1rem;
+        }
+
+        /* Stats Cards */
+        .stats-cards {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 1.5rem;
+          margin-bottom: 2rem;
+        }
+
+        .stat-card {
+          background-color: var(--background-light);
+          border-radius: 0.5rem;
+          border: 1px solid var(--border-color);
+          overflow: hidden;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.info {
+          border-top: 3px solid var(--info-color);
+        }
+
+        .stat-card.warning {
+          border-top: 3px solid var(--warning-color);
+        }
+
+        .stat-card.success {
+          border-top: 3px solid var(--success-color);
+        }
+
+        .stat-card.danger {
+          border-top: 3px solid var(--danger-color);
+        }
+
+        .stat-card-content {
+          padding: 1.5rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+
+        .stat-card-info h3 {
+          font-size: 0.875rem;
+          color: var(--text-secondary);
+          margin: 0 0 0.5rem;
+          font-weight: 500;
+        }
+
+        .stat-value {
+          font-size: 2.25rem;
+          font-weight: 700;
+          margin: 0;
+          line-height: 1.2;
+          color: var(--stat-value-color);
+        }
+
+        .stat-card-icon {
+          width: 3rem;
+          height: 3rem;
+          border-radius: 0.5rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.5rem;
+        }
+
+        .info .stat-card-icon {
+          background-color: rgba(58, 134, 255, 0.1);
+          color: var(--info-color);
+        }
+
+        .warning .stat-card-icon {
+          background-color: rgba(255, 190, 11, 0.1);
+          color: var(--warning-color);
+        }
+
+        .success .stat-card-icon {
+          background-color: rgba(78, 205, 196, 0.1);
+          color: var(--success-color);
+        }
+
+        .danger .stat-card-icon {
+          background-color: rgba(255, 107, 107, 0.1);
+          color: var(--danger-color);
+        }
+
+        /* Dashboard Cards */
+        .dashboard-card {
+          background-color: var(--background-light);
+          border-radius: 0.5rem;
+          border: 1px solid var(--border-color);
+          margin-bottom: 2rem;
+          overflow: hidden;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+          color: white;
+        }
+
+        .card-header {
+          padding: 1.5rem;
+          border-bottom: 1px solid var(--border-color);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .card-header h2 {
+          margin: 0;
+          font-size: 1.25rem;
+          color: var(--text-primary);
+          font-weight: 600;
+        }
+
+        .card-actions {
+          display: flex;
+          gap: 0.75rem;
+        }
+
+        .card-body {
+          padding: 1.5rem;
+          color: white;
+        }
+
+        /* Form Styles */
+        .form-group {
+          margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+          display: block;
+          margin-bottom: 0.5rem;
+          color: var(--text-secondary);
+          font-weight: 500;
+        }
+
+        .form-control {
+          width: 100%;
+          padding: 0.75rem;
+          border: 1px solid var(--border-color);
+          border-radius: 0.375rem;
+          background-color: var(--input-bg);
+          color: var(--text-primary);
+          transition: border-color var(--transition-speed) ease;
+        }
+
+        .form-control:focus {
+          outline: none;
+          border-color: var(--primary-color);
+          box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .form-select {
+          width: 100%;
+          padding: 0.75rem;
+          border: 1px solid var(--border-color);
+          border-radius: 0.375rem;
+          background-color: var(--input-bg);
+          color: var(--text-primary);
+          cursor: pointer;
+        }
+
+        textarea.form-control {
+          resize: vertical;
+          min-height: 100px;
+        }
+
+        /* Tables */
+        .table-responsive {
+          overflow-x: auto;
+        }
+
+        .data-table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+          padding: 1rem;
+          text-align: left;
+          border-bottom: 1px solid var(--border-color);
+          color: white;
+        }
+
+        .data-table th {
+          font-weight: 600;
+          color: var(--text-secondary);
+          font-size: 0.875rem;
+          text-transform: uppercase;
+          background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .data-table tr:hover td {
+          background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+          display: inline-block;
+          padding: 0.25rem 0.5rem;
+          border-radius: 1rem;
+          font-size: 0.75rem;
+          font-weight: 600;
+        }
+
+        .status-badge.open {
+          background-color: rgba(58, 134, 255, 0.2);
+          color: var(--info-color);
+        }
+
+        .status-badge.in-progress {
+          background-color: rgba(255, 190, 11, 0.2);
+          color: var(--warning-color);
+        }
+
+        .status-badge.resolved {
+          background-color: rgba(78, 205, 196, 0.2);
+          color: var(--success-color);
+        }
+
+        .status-badge.closed {
+          background-color: rgba(160, 160, 160, 0.2);
+          color: var(--text-tertiary);
+        }
+
+        /* Button Styles */
+        .btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          padding: 0.5rem 1rem;
+          border-radius: 0.375rem;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all var(--transition-speed) ease;
+          border: none;
+          text-decoration: none;
+        }
+
+        .btn-primary {
+          background-color: var(--primary-color);
+          color: white;
+        }
+
+        .btn-primary:hover {
+          background-color: var(--primary-dark);
+        }
+
+        .btn-outline {
+          background-color: transparent;
+          border: 1px solid var(--border-color);
+          color: var(--text-secondary);
+        }
+
+        .btn-outline:hover {
+          border-color: var(--primary-color);
+          color: var(--primary-color);
+        }
+
+        .btn-small {
+          padding: 0.25rem 0.75rem;
+          font-size: 0.875rem;
+        }
+
+        .btn-danger {
+          background-color: var(--danger-color);
+          color: white;
+        }
+
+        .btn-danger:hover {
+          background-color: #e55555;
+        }
+
+        /* Modal Styles */
+        .modal {
+          display: none;
+          position: fixed;
+          z-index: 1000;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.show {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .modal-content {
+          background-color: var(--background-light);
+          border-radius: 0.5rem;
+          padding: 2rem;
+          width: 90%;
+          max-width: 600px;
+          max-height: 90vh;
+          overflow-y: auto;
+        }
+
+        .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+          font-size: 1.5rem;
+          color: var(--text-primary);
+          margin: 0;
+        }
+
+        .close {
+          background: none;
+          border: none;
+          font-size: 1.5rem;
+          color: var(--text-secondary);
+          cursor: pointer;
+        }
+
+        .close:hover {
+          color: var(--text-primary);
+        }
+
+        /* Filters */
+        .filters {
+          display: flex;
+          gap: 1rem;
+          margin-bottom: 1.5rem;
+          flex-wrap: wrap;
+        }
+
+        .filter-group {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
+
+        .filter-label {
+          font-size: 0.875rem;
+          color: var(--text-secondary);
+        }
+
+        /* Pagination */
+        .pagination {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 0.5rem;
+          margin-top: 2rem;
+        }
+
+        .pagination .btn {
+          padding: 0.5rem 0.75rem;
+        }
+
+        .pagination .btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        /* Loading */
+        .loading {
+          display: none;
+          text-align: center;
+          padding: 2rem;
+          color: var(--text-secondary);
+        }
+
+        .loading.show {
+          display: block;
+        }
+
+        /* Empty State */
+        .empty-state {
+          text-align: center;
+          padding: 3rem;
+          color: var(--text-secondary);
+        }
+
+        .empty-state i {
+          font-size: 3rem;
+          margin-bottom: 1rem;
+          color: var(--text-tertiary);
+        }
+
+        /* Media Queries */
+        @media (max-width: 768px) {
+          .dashboard-content {
+            padding: 1rem;
+          }
+
+          .stats-cards {
+            grid-template-columns: 1fr;
+          }
+
+          .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+          }
+
+          .filters {
+            flex-direction: column;
+          }
+
+          .modal-content {
+            width: 95%;
+            padding: 1rem;
+          }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureHeal</span>
+                </div>
+                <button class="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <div class="sidebar-content">
+                <nav class="sidebar-menu">
+                    <ul>
+                        <li>
+                            <a href="/analyst/dashboard">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/analyst/logs">
+                                <i class="fas fa-list"></i>
+                                <span>All Logs</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/analyst/rules">
+                                <i class="fas fa-gavel"></i>
+                                <span>Rules</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/analyst/blocked-ips">
+                                <i class="fas fa-ban"></i>
+                                <span>Blocked IPs</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/analyst/reports">
+                                <i class="fas fa-file-alt"></i>
+                                <span>Threat Reports</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/analyst/api-key">
+                                <i class="fas fa-key"></i>
+                                <span>API Key</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/analyst/anomaly">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Anomaly Insights</span>
+                            </a>
+                        </li>
+                        <li class="active">
+                            <a href="/analyst/complaint">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Complaints</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/analyst/settings">
+                                <i class="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <a href="/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-header">
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search complaints..." id="searchInput">
+                </div>
+                <div class="header-actions">
+                    <div class="user-profile">
+                        <button class="profile-btn">
+                            <img src="https://via.placeholder.com/150" alt="User Avatar">
+                            <span>{{ user.name }}</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="page-header">
+                    <h1>Complaints Management</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="openNewComplaintModal()">
+                            <i class="fas fa-plus"></i>
+                            New Complaint
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-cards" id="statsCards">
+                    <div class="stat-card info">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>Total Complaints</h3>
+                                <p class="stat-value" id="totalComplaints">0</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>Open Complaints</h3>
+                                <p class="stat-value" id="openComplaints">0</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>Resolved</h3>
+                                <p class="stat-value" id="resolvedComplaints">0</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>In Progress</h3>
+                                <p class="stat-value" id="inProgressComplaints">0</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complaints Table -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>Your Complaints</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-outline btn-small" onclick="refreshComplaints()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Filters -->
+                        <div class="filters">
+                            <div class="filter-group">
+                                <label class="filter-label">Status</label>
+                                <select class="form-select" id="statusFilter" onchange="filterComplaints()">
+                                    <option value="all">All Status</option>
+                                    <option value="open">Open</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="resolved">Resolved</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label">Category</label>
+                                <select class="form-select" id="categoryFilter" onchange="filterComplaints()">
+                                    <option value="all">All Categories</option>
+                                    <option value="technical">Technical</option>
+                                    <option value="billing">Billing</option>
+                                    <option value="feature_request">Feature Request</option>
+                                    <option value="bug_report">Bug Report</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div class="loading" id="complaintsLoading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading complaints...</p>
+                        </div>
+
+                        <!-- Complaints Table -->
+                        <div class="table-responsive" id="complaintsTable" style="display: none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaintsTableBody">
+                                    <!-- Complaints will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div class="empty-state" id="emptyState" style="display: none;">
+                            <i class="fas fa-inbox"></i>
+                            <h3>No Complaints Found</h3>
+                            <p>You haven't submitted any complaints yet. Click "New Complaint" to get started.</p>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="pagination" id="pagination" style="display: none;">
+                            <button class="btn btn-outline" id="prevBtn" onclick="changePage(-1)" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                                Previous
+                            </button>
+                            <span id="pageInfo">Page 1 of 1</span>
+                            <button class="btn btn-outline" id="nextBtn" onclick="changePage(1)" disabled>
+                                Next
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Complaint Modal -->
+    <div class="modal" id="newComplaintModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Submit New Complaint</h3>
+                <button class="close" onclick="closeNewComplaintModal()">&times;</button>
+            </div>
+            <form id="newComplaintForm">
+                <div class="form-group">
+                    <label class="form-label">Title *</label>
+                    <input type="text" class="form-control" id="complaintTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select class="form-select" id="complaintCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="technical">Technical Issue</option>
+                        <option value="billing">Billing</option>
+                        <option value="feature_request">Feature Request</option>
+                        <option value="bug_report">Bug Report</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority *</label>
+                    <select class="form-select" id="complaintPriority" required>
+                        <option value="">Select Priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea class="form-control" id="complaintDescription" rows="5" required placeholder="Please provide detailed information about your complaint..."></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Complaint
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="closeNewComplaintModal()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Complaint Details Modal -->
+    <div class="modal" id="complaintDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Complaint Details</h3>
+                <button class="close" onclick="closeComplaintDetailsModal()">&times;</button>
+            </div>
+            <div id="complaintDetailsContent">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentFilters = {
+            status: 'all',
+            category: 'all',
+            search: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadComplaintStats();
+            loadComplaints();
+            
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                currentFilters.search = e.target.value;
+                currentPage = 1;
+                loadComplaints();
+            });
+        });
+
+        function openNewComplaintModal() {
+            document.getElementById('newComplaintModal').classList.add('show');
+        }
+
+        function closeNewComplaintModal() {
+            document.getElementById('newComplaintModal').classList.remove('show');
+            document.getElementById('newComplaintForm').reset();
+        }
+
+        function openComplaintDetailsModal(complaintId) {
+            fetch(`/api/complaints/${complaintId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert('Error: ' + data.error);
+                        return;
+                    }
+                    
+                    const content = `
+                        <div class="form-group">
+                            <label class="form-label">Title</label>
+                            <p class="form-control" style="background: transparent; border: none; padding: 0.5rem 0;">${data.title}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <p class="form-control" style="background: transparent; border: none; padding: 0.5rem 0;">${data.category}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Priority</label>
+                            <p class="form-control" style="background: transparent; border: none; padding: 0.5rem 0;">${data.priority}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <span class="status-badge ${data.status}">${data.status.replace('_', ' ').toUpperCase()}</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <p style="background: var(--input-bg); padding: 1rem; border-radius: 0.375rem; border: 1px solid var(--border-color);">${data.description}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Created</label>
+                            <p class="form-control" style="background: transparent; border: none; padding: 0.5rem 0;">${data.created_at}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Updated</label>
+                            <p class="form-control" style="background: transparent; border: none; padding: 0.5rem 0;">${data.updated_at}</p>
+                        </div>
+                        ${data.admin_response ? `
+                        <div class="form-group">
+                            <label class="form-label">Admin Response</label>
+                            <p style="background: var(--success-color); background-opacity: 0.1; padding: 1rem; border-radius: 0.375rem; border: 1px solid var(--success-color);">${data.admin_response}</p>
+                        </div>
+                        ` : ''}
+                        ${data.resolved_at ? `
+                        <div class="form-group">
+                            <label class="form-label">Resolved At</label>
+                            <p class="form-control" style="background: transparent; border: none; padding: 0.5rem 0;">${data.resolved_at}</p>
+                        </div>
+                        ` : ''}
+                        <div class="form-group">
+                            ${data.status === 'open' ? `
+                            <button class="btn btn-outline" onclick="editComplaint('${data.id}')">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteComplaint('${data.id}')">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+                            ` : ''}
+                            <button class="btn btn-outline" onclick="closeComplaintDetailsModal()">
+                                Close
+                            </button>
+                        </div>
+                    `;
+                    
+                    document.getElementById('complaintDetailsContent').innerHTML = content;
+                    document.getElementById('complaintDetailsModal').classList.add('show');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to load complaint details');
+                });
+        }
+
+        function closeComplaintDetailsModal() {
+            document.getElementById('complaintDetailsModal').classList.remove('show');
+        }
+
+        function loadComplaintStats() {
+            fetch('/api/complaint-stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        console.error('Error loading stats:', data.error);
+                        return;
+                    }
+                    
+                    document.getElementById('totalComplaints').textContent = data.total_complaints;
+                    document.getElementById('openComplaints').textContent = data.open_complaints;
+                    document.getElementById('resolvedComplaints').textContent = data.resolved_complaints;
+                    document.getElementById('inProgressComplaints').textContent = data.in_progress_complaints;
+                })
+                .catch(error => {
+                    console.error('Error loading stats:', error);
+                });
+        }
+
+        function loadComplaints() {
+            document.getElementById('complaintsLoading').classList.add('show');
+            document.getElementById('complaintsTable').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('pagination').style.display = 'none';
+
+            const params = new URLSearchParams({
+                page: currentPage,
+                per_page: 10,
+                status: currentFilters.status,
+                category: currentFilters.category
+            });
+
+            fetch(`/api/complaints?${params}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('complaintsLoading').classList.remove('show');
+                    
+                    if (data.error) {
+                        alert('Error: ' + data.error);
+                        return;
+                    }
+
+                    if (data.complaints.length === 0) {
+                        document.getElementById('emptyState').style.display = 'block';
+                        return;
+                    }
+
+                    displayComplaints(data.complaints);
+                    updatePagination(data.pagination);
+                })
+                .catch(error => {
+                    document.getElementById('complaintsLoading').classList.remove('show');
+                    console.error('Error:', error);
+                    alert('Failed to load complaints');
+                });
+        }
+
+        function displayComplaints(complaints) {
+            const tbody = document.getElementById('complaintsTableBody');
+            tbody.innerHTML = '';
+
+            complaints.forEach(complaint => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <strong>${complaint.title}</strong>
+                        <br>
+                        <small style="color: var(--text-tertiary);">${complaint.description.substring(0, 50)}...</small>
+                    </td>
+                    <td>${complaint.category.replace('_', ' ').toUpperCase()}</td>
+                    <td>
+                        <span class="status-badge ${complaint.priority}">${complaint.priority.toUpperCase()}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${complaint.status}">${complaint.status.replace('_', ' ').toUpperCase()}</span>
+                    </td>
+                    <td>${complaint.created_at}</td>
+                    <td>
+                        <button class="btn btn-outline btn-small" onclick="openComplaintDetailsModal('${complaint.id}')">
+                            <i class="fas fa-eye"></i>
+                            View
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('complaintsTable').style.display = 'block';
+        }
+
+        function updatePagination(pagination) {
+            totalPages = pagination.total_pages;
+            currentPage = pagination.page;
+
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prevBtn').disabled = !pagination.has_prev;
+            document.getElementById('nextBtn').disabled = !pagination.has_next;
+
+            if (totalPages > 1) {
+                document.getElementById('pagination').style.display = 'flex';
+            }
+        }
+
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                loadComplaints();
+            }
+        }
+
+        function filterComplaints() {
+            currentFilters.status = document.getElementById('statusFilter').value;
+            currentFilters.category = document.getElementById('categoryFilter').value;
+            currentPage = 1;
+            loadComplaints();
+        }
+
+        function refreshComplaints() {
+            loadComplaintStats();
+            loadComplaints();
+        }
+
+        function deleteComplaint(complaintId) {
+            if (!confirm('Are you sure you want to delete this complaint? This action cannot be undone.')) {
+                return;
+            }
+
+            fetch(`/api/complaints/${complaintId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                alert('Complaint deleted successfully');
+                closeComplaintDetailsModal();
+                refreshComplaints();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to delete complaint');
+            });
+        }
+
+        // Handle new complaint form submission
+        document.getElementById('newComplaintForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('complaintTitle').value,
+                category: document.getElementById('complaintCategory').value,
+                priority: document.getElementById('complaintPriority').value,
+                description: document.getElementById('complaintDescription').value
+            };
+
+            fetch('/api/complaints', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                alert('Complaint submitted successfully!');
+                closeNewComplaintModal();
+                refreshComplaints();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to submit complaint');
+            });
+        });
+
+        // Toggle sidebar
+        document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('collapsed');
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

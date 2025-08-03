@@ -1,0 +1,279 @@
+{% extends 'layout.html' %}
+
+{% block title %}Pricing Plans - SecureHeal{% endblock %}
+
+{% block content %}
+<section class="pricing-hero">
+    <div class="pricing-hero-content">
+        <h1>Simple, Transparent Pricing</h1>
+        <p>Choose the plan that's right for your website's security needs</p>
+    </div>
+</section>
+
+<section class="pricing-toggle">
+    <div class="toggle-container">
+        <span class="toggle-label active">Monthly</span>
+        <label class="switch">
+            <input type="checkbox" id="billing-toggle">
+            <span class="slider round"></span>
+        </label>
+        <span class="toggle-label">Annual <span class="discount-badge">Save 20%</span></span>
+    </div>
+</section>
+
+<section class="pricing-plans">
+    <div class="pricing-cards">
+        <div class="pricing-card">
+            <div class="pricing-header">
+                <h3>Free</h3>
+                <div class="price">₹0<span>/month</span></div>
+            </div>
+            <div class="pricing-description">
+                <p>Perfect for small personal websites and testing</p>
+            </div>
+            <ul class="pricing-features">
+                <li><i class="fas fa-check"></i> Basic logging</li>
+                <li><i class="fas fa-check"></i> Up to 500 requests/month</li>
+                <li><i class="fas fa-check"></i> Basic dashboard access</li>
+                <li><i class="fas fa-check"></i> Community support</li>
+                <li><i class="fas fa-times"></i> Email alerts</li>
+                <li><i class="fas fa-times"></i> Advanced attack detection</li>
+                <li><i class="fas fa-times"></i> Custom rules</li>
+                <li><i class="fas fa-times"></i> Priority support</li>
+            </ul>
+            <a href="/register" class="btn btn-outline btn-block">Get Started</a>
+        </div>
+        <div class="pricing-card featured">
+            <div class="pricing-badge">Popular</div>
+            <div class="pricing-header">
+                <h3>Pro</h3>
+                <div class="price monthly">₹999<span>/month</span></div>
+                <div class="price annual">₹9,590<span>/year</span></div>
+            </div>
+            <div class="pricing-description">
+                <p>Ideal for businesses and high-traffic websites</p>
+            </div>
+            <ul class="pricing-features">
+                <li><i class="fas fa-check"></i> Full access to logs</li>
+                <li><i class="fas fa-check"></i> Unlimited requests</li>
+                <li><i class="fas fa-check"></i> Advanced dashboard</li>
+                <li><i class="fas fa-check"></i> Email alerts</li>
+                <li><i class="fas fa-check"></i> Advanced attack detection</li>
+                <li><i class="fas fa-check"></i> Up to 5 custom rules</li>
+                <li><i class="fas fa-check"></i> Priority email support</li>
+                <li><i class="fas fa-check"></i> Weekly security reports</li>
+            </ul>
+            <a href="/register" class="btn btn-primary btn-block">Subscribe Now</a>
+        </div>
+        <div class="pricing-card">
+            <div class="pricing-header">
+                <h3>Enterprise</h3>
+                <div class="price">Custom</div>
+            </div>
+            <div class="pricing-description">
+                <p>For large organizations with advanced security needs</p>
+            </div>
+            <ul class="pricing-features">
+                <li><i class="fas fa-check"></i> Everything in Pro</li>
+                <li><i class="fas fa-check"></i> Unlimited custom rules</li>
+                <li><i class="fas fa-check"></i> Team access management</li>
+                <li><i class="fas fa-check"></i> Custom integrations</li>
+                <li><i class="fas fa-check"></i> Dedicated account manager</li>
+                <li><i class="fas fa-check"></i> 24/7 priority support</li>
+                <li><i class="fas fa-check"></i> SLA guarantees</li>
+                <li><i class="fas fa-check"></i> On-demand security audits</li>
+            </ul>
+            <a href="/contact" class="btn btn-outline btn-block">Contact Sales</a>
+        </div>
+    </div>
+</section>
+
+<section class="pricing-comparison">
+    <h2>Feature Comparison</h2>
+    <div class="table-responsive">
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Free</th>
+                    <th>Pro</th>
+                    <th>Enterprise</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>API Requests</td>
+                    <td>500/month</td>
+                    <td>Unlimited</td>
+                    <td>Unlimited</td>
+                </tr>
+                <tr>
+                    <td>Log Retention</td>
+                    <td>7 days</td>
+                    <td>30 days</td>
+                    <td>90+ days</td>
+                </tr>
+                <tr>
+                    <td>Dashboard Access</td>
+                    <td><i class="fas fa-check"></i></td>
+                    <td><i class="fas fa-check"></i></td>
+                    <td><i class="fas fa-check"></i></td>
+                </tr>
+                <tr>
+                    <td>Email Alerts</td>
+                    <td><i class="fas fa-times"></i></td>
+                    <td><i class="fas fa-check"></i></td>
+                    <td><i class="fas fa-check"></i></td>
+                </tr>
+                <tr>
+                    <td>Custom Rules</td>
+                    <td><i class="fas fa-times"></i></td>
+                    <td>Up to 5</td>
+                    <td>Unlimited</td>
+                </tr>
+                <tr>
+                    <td>Team Members</td>
+                    <td>1</td>
+                    <td>Up to 5</td>
+                    <td>Unlimited</td>
+                </tr>
+                <tr>
+                    <td>Support</td>
+                    <td>Community</td>
+                    <td>Priority Email</td>
+                    <td>24/7 Dedicated</td>
+                </tr>
+                <tr>
+                    <td>Security Reports</td>
+                    <td><i class="fas fa-times"></i></td>
+                    <td>Weekly</td>
+                    <td>Daily + Custom</td>
+                </tr>
+                <tr>
+                    <td>API Key Management</td>
+                    <td>Basic</td>
+                    <td>Advanced</td>
+                    <td>Enterprise-grade</td>
+                </tr>
+                <tr>
+                    <td>CSV Export</td>
+                    <td><i class="fas fa-times"></i></td>
+                    <td><i class="fas fa-check"></i></td>
+                    <td><i class="fas fa-check"></i></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="faq">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-container">
+        <div class="faq-item">
+            <div class="faq-question">
+                <h3>How does the API key integration work?</h3>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                <p>Our API key integration is simple. After registration, you'll receive a unique API key that you can add to your website's backend. The API works by monitoring incoming requests and automatically detecting and blocking malicious activities.</p>
+            </div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">
+                <h3>Can I upgrade or downgrade my plan at any time?</h3>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                <p>Yes, you can upgrade or downgrade your plan at any time. When upgrading, you'll get immediate access to the new features. When downgrading, the changes will take effect at the end of your current billing cycle.</p>
+            </div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">
+                <h3>Is there a limit to how many websites I can protect?</h3>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                <p>Each API key is designed to protect one website or application. If you need to protect multiple websites, you can either purchase additional API keys or contact our sales team for a custom enterprise solution that covers all your websites.</p>
+            </div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">
+                <h3>What types of attacks can SecureHeal protect against?</h3>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                <p>SecureHeal protects against a wide range of attacks including SQL Injection, Cross-Site Scripting (XSS), Cross-Site Request Forgery (CSRF), DDoS attacks, malicious file uploads, and more. Our AI-powered system also adapts to new threats as they emerge.</p>
+            </div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">
+                <h3>Do you offer a free trial for paid plans?</h3>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                <p>Yes, we offer a 14-day free trial of our Pro plan. You can sign up and test all the features without any commitment. No credit card is required for the trial period.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="cta-content">
+        <h2>Ready to Secure Your Website?</h2>
+        <p>Join thousands of websites that trust SecureHeal for their security needs.</p>
+        <div class="cta-buttons">
+            <a href="/register" class="btn btn-primary btn-large">Get Started</a>
+            <a href="/contact" class="btn btn-outline btn-large">Contact Sales</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Pricing toggle functionality
+        const billingToggle = document.getElementById('billing-toggle');
+        const priceElementsMonthly = document.querySelectorAll('.price.monthly');
+        const priceElementsAnnual = document.querySelectorAll('.price.annual');
+
+        function updatePrices(isAnnual) {
+            if (isAnnual) {
+                priceElementsMonthly.forEach(element => element.style.display = 'none');
+                priceElementsAnnual.forEach(element => element.style.display = 'block');
+            } else {
+                priceElementsMonthly.forEach(element => element.style.display = 'block');
+                priceElementsAnnual.forEach(element => element.style.display = 'none');
+            }
+        }
+
+        // Initial state
+        updatePrices(false);
+
+        billingToggle.addEventListener('change', function() {
+            updatePrices(this.checked);
+        });
+
+        // FAQ accordion functionality
+        const faqItems = document.querySelectorAll('.faq-item');
+
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+
+            question.addEventListener('click', function() {
+                const isActive = item.classList.contains('active');
+
+                // Close all FAQ items
+                faqItems.forEach(faqItem => {
+                    faqItem.classList.remove('active');
+                });
+
+                // If the clicked item wasn't active, open it
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

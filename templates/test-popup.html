@@ -1,0 +1,729 @@
+<!-- API Test Popup Modal -->
+<div class="modal-overlay" id="apiTestModal">
+    <div class="modal api-test-modal">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-shield-alt"></i>
+                Test API Security Rules
+            </h3>
+            <button class="modal-close" id="closeApiTestModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="test-tabs">
+                <button class="tab-btn active" data-tab="text">
+                    <i class="fas fa-keyboard"></i>
+                    Text Input
+                </button>
+                <button class="tab-btn" data-tab="file">
+                    <i class="fas fa-file-upload"></i>
+                    File Upload
+                </button>
+            </div>
+
+            <!-- Text Input Tab -->
+            <div class="tab-content active" id="textTab">
+                <div class="form-group">
+                    <label class="form-label">Enter text to test:</label>
+                    <textarea id="testText" class="form-textarea" rows="6" 
+                              placeholder="Enter any text, URL parameters, form data, or potential attack vectors to test against security rules...&#10;&#10;Examples:&#10;- SELECT * FROM users WHERE id=1 OR 1=1&#10;- <script>alert('xss')</script>&#10;- ../../../etc/passwd"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Simulate User Agent (optional):</label>
+                    <select id="userAgentSelect" class="form-select">
+                        <option value="">Default Browser</option>
+                        <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">Chrome Windows</option>
+                        <option value="sqlmap/1.0">SQLMap (Attack Tool)</option>
+                        <option value="python-requests/2.25.1">Python Requests</option>
+                        <option value="curl/7.68.0">cURL</option>
+                        <option value="Nikto/2.1.6">Nikto Scanner</option>
+                        <option value="">Custom...</option>
+                    </select>
+                    <input type="text" id="customUserAgent" class="form-input" style="display: none; margin-top: 0.5rem;" placeholder="Enter custom user agent...">
+                </div>
+            </div>
+
+            <!-- File Upload Tab -->
+            <div class="tab-content" id="fileTab">
+                <div class="file-upload-area" id="fileUploadArea">
+                    <div class="file-upload-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h4>Drop files here or click to browse</h4>
+                        <p>Supports: .txt, .log, .json, .xml, .csv files (max 5MB)</p>
+                        <input type="file" id="fileInput" accept=".txt,.log,.json,.xml,.csv" hidden>
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+                            Choose File
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="uploaded-file" id="uploadedFile" style="display: none;">
+                    <div class="file-info">
+                        <i class="fas fa-file-alt"></i>
+                        <div class="file-details">
+                            <span class="file-name" id="fileName"></span>
+                            <span class="file-size" id="fileSize"></span>
+                        </div>
+                        <button type="button" class="btn-remove" id="removeFile">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Results -->
+            <div class="test-results" id="testResults" style="display: none;">
+                <div class="result-header">
+                    <h4>Security Analysis Results</h4>
+                </div>
+                <div class="result-content" id="resultContent">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelApiTest">Cancel</button>
+            <button type="button" class="btn btn-primary" id="runApiTest">
+                <i class="fas fa-play"></i>
+                Run Security Test
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* API Test Modal Styles */
+.api-test-modal {
+    max-width: 700px;
+    max-height: 90vh;
+}
+
+.test-tabs {
+    display: flex;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 1rem;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    border-bottom: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.tab-btn:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-tertiary);
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    background-color: rgba(99, 102, 241, 0.1);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* File Upload Styles */
+.file-upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 0.75rem;
+    padding: 2rem;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+    background-color: var(--bg-primary);
+}
+
+.file-upload-area:hover,
+.file-upload-area.dragover {
+    border-color: var(--primary-color);
+    background-color: rgba(99, 102, 241, 0.05);
+}
+
+.file-upload-content i {
+    font-size: 3rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+}
+
+.file-upload-content h4 {
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.file-upload-content p {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+}
+
+.uploaded-file {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.file-info i {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+.file-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.file-name {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.file-size {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.btn-remove {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    transition: var(--transition);
+}
+
+.btn-remove:hover {
+    color: var(--danger-color);
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+/* Test Results Styles */
+.test-results {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.5rem;
+}
+
+.result-header {
+    margin-bottom: 1rem;
+}
+
+.result-header h4 {
+    color: var(--text-primary);
+    font-size: 1.125rem;
+}
+
+.result-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.result-status.safe {
+    background-color: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--success-color);
+}
+
+.result-status.malicious {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: var(--danger-color);
+}
+
+.result-status.warning {
+    background-color: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: var(--warning-color);
+}
+
+.result-status i {
+    font-size: 1.25rem;
+}
+
+.result-details {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+.result-item {
+    margin-bottom: 1rem;
+}
+
+.result-item:last-child {
+    margin-bottom: 0;
+}
+
+.result-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+}
+
+.result-value {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.result-patterns {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    max-height: 120px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+}
+
+.loading-spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+}
+
+.loading-spinner i {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+    .api-test-modal {
+        margin: 0.5rem;
+        max-width: calc(100vw - 1rem);
+        max-height: calc(100vh - 1rem);
+    }
+    
+    .test-tabs {
+        flex-direction: column;
+    }
+    
+    .tab-btn {
+        border-bottom: 1px solid var(--border-color);
+        border-right: none;
+    }
+    
+    .tab-btn.active {
+        border-bottom-color: var(--primary-color);
+    }
+}
+</style>
+
+<script>
+class ApiTestModal {
+    constructor() {
+        this.modal = document.getElementById('apiTestModal');
+        this.isLoading = false;
+        this.currentFile = null;
+        this.init();
+    }
+
+    init() {
+        this.bindEvents();
+    }
+
+    bindEvents() {
+        // Modal controls
+        document.getElementById('closeApiTestModal').addEventListener('click', () => this.hide());
+        document.getElementById('cancelApiTest').addEventListener('click', () => this.hide());
+        document.getElementById('runApiTest').addEventListener('click', () => this.runTest());
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => this.switchTab(e.target.dataset.tab));
+        });
+
+        // User agent selection
+        document.getElementById('userAgentSelect').addEventListener('change', (e) => {
+            const customInput = document.getElementById('customUserAgent');
+            if (e.target.value === '') {
+                customInput.style.display = 'block';
+                customInput.focus();
+            } else {
+                customInput.style.display = 'none';
+            }
+        });
+
+        // File upload
+        const fileInput = document.getElementById('fileInput');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        
+        fileInput.addEventListener('change', (e) => this.handleFileSelect(e.target.files[0]));
+        
+        // Drag and drop
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            this.handleFileSelect(e.dataTransfer.files[0]);
+        });
+
+        // Remove file
+        document.getElementById('removeFile').addEventListener('click', () => this.removeFile());
+
+        // Close modal on overlay click
+        this.modal.addEventListener('click', (e) => {
+            if (e.target === this.modal) {
+                this.hide();
+            }
+        });
+    }
+
+    show() {
+        this.modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        this.reset();
+    }
+
+    hide() {
+        this.modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    reset() {
+        // Reset form
+        document.getElementById('testText').value = '';
+        document.getElementById('userAgentSelect').value = '';
+        document.getElementById('customUserAgent').style.display = 'none';
+        document.getElementById('customUserAgent').value = '';
+        
+        // Reset file upload
+        this.removeFile();
+        
+        // Reset tabs
+        this.switchTab('text');
+        
+        // Hide results
+        document.getElementById('testResults').style.display = 'none';
+    }
+
+    switchTab(tabName) {
+        // Update tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        // Update tab content
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.toggle('active', content.id === tabName + 'Tab');
+        });
+    }
+
+    handleFileSelect(file) {
+        if (!file) return;
+
+        // Validate file
+        const maxSize = 5 * 1024 * 1024; // 5MB
+        const allowedTypes = ['.txt', '.log', '.json', '.xml', '.csv'];
+        const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+
+        if (file.size > maxSize) {
+            alert('File size must be less than 5MB');
+            return;
+        }
+
+        if (!allowedTypes.includes(fileExtension)) {
+            alert('File type not supported. Please use: ' + allowedTypes.join(', '));
+            return;
+        }
+
+        this.currentFile = file;
+        
+        // Show file info
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = this.formatFileSize(file.size);
+        document.getElementById('fileUploadArea').style.display = 'none';
+        document.getElementById('uploadedFile').style.display = 'block';
+    }
+
+    removeFile() {
+        this.currentFile = null;
+        document.getElementById('fileInput').value = '';
+        document.getElementById('fileUploadArea').style.display = 'block';
+        document.getElementById('uploadedFile').style.display = 'none';
+    }
+
+    formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    async runTest() {
+        if (this.isLoading) return;
+
+        const activeTab = document.querySelector('.tab-content.active').id;
+        let testData = null;
+
+        if (activeTab === 'textTab') {
+            const text = document.getElementById('testText').value.trim();
+            if (!text) {
+                alert('Please enter some text to test');
+                return;
+            }
+            testData = { type: 'text', content: text };
+        } else if (activeTab === 'fileTab') {
+            if (!this.currentFile) {
+                alert('Please select a file to test');
+                return;
+            }
+            testData = { type: 'file', file: this.currentFile };
+        }
+
+        // Get user agent
+        let userAgent = document.getElementById('userAgentSelect').value;
+        if (userAgent === '') {
+            userAgent = document.getElementById('customUserAgent').value.trim();
+        }
+
+        this.isLoading = true;
+        this.showLoading();
+
+        try {
+            let result;
+            if (testData.type === 'text') {
+                result = await this.testText(testData.content, userAgent);
+            } else {
+                result = await this.testFile(testData.file, userAgent);
+            }
+            
+            this.showResults(result);
+        } catch (error) {
+            console.error('Test error:', error);
+            this.showError('Failed to run security test. Please try again.');
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    async testText(text, userAgent) {
+        const response = await fetch('/api/test-security', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                payload: text,
+                user_agent: userAgent || undefined
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        return await response.json();
+    }
+
+    async testFile(file, userAgent) {
+        const formData = new FormData();
+        formData.append('file', file);
+        if (userAgent) {
+            formData.append('user_agent', userAgent);
+        }
+
+        const response = await fetch('/api/test-security-file', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        return await response.json();
+    }
+
+    showLoading() {
+        const resultsDiv = document.getElementById('testResults');
+        const contentDiv = document.getElementById('resultContent');
+        
+        contentDiv.innerHTML = `
+            <div class="loading-spinner">
+                <i class="fas fa-spinner"></i>
+                <span>Analyzing content against security rules...</span>
+            </div>
+        `;
+        
+        resultsDiv.style.display = 'block';
+    }
+
+    showResults(result) {
+        const contentDiv = document.getElementById('resultContent');
+        
+        let statusClass, statusIcon, statusText;
+        
+        if (result.is_malicious) {
+            statusClass = 'malicious';
+            statusIcon = 'fas fa-exclamation-triangle';
+            statusText = 'Malicious Content Detected';
+        } else {
+            statusClass = 'safe';
+            statusIcon = 'fas fa-check-circle';
+            statusText = 'Content is Safe';
+        }
+
+        let html = `
+            <div class="result-status ${statusClass}">
+                <i class="${statusIcon}"></i>
+                <span>${statusText}</span>
+            </div>
+        `;
+
+        if (result.is_malicious) {
+            html += `
+                <div class="result-details">
+                    <div class="result-item">
+                        <div class="result-label">Attack Type</div>
+                        <div class="result-value">${result.attack_type || 'Unknown'}</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Confidence Level</div>
+                        <div class="result-value">${(result.attack_details?.confidence || 'low').toUpperCase()}</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Recommended Action</div>
+                        <div class="result-value">${this.formatAction(result.action)}</div>
+                    </div>
+            `;
+
+            if (result.attack_details?.rules_triggered?.length > 0) {
+                html += `
+                    <div class="result-item">
+                        <div class="result-label">Triggered Rules</div>
+                        <div class="result-value">
+                            ${result.attack_details.rules_triggered.map(rule => 
+                                `• ${rule.rule_name} (${rule.severity})`
+                            ).join('<br>')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (result.attack_details?.patterns_found?.length > 0) {
+                html += `
+                    <div class="result-item">
+                        <div class="result-label">Detected Patterns</div>
+                        <div class="result-patterns">${result.attack_details.patterns_found.slice(0, 5).join('\n')}${result.attack_details.patterns_found.length > 5 ? '\n...' : ''}</div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+        } else {
+            html += `
+                <div class="result-details">
+                    <div class="result-item">
+                        <div class="result-label">Status</div>
+                        <div class="result-value">No malicious patterns detected</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Action</div>
+                        <div class="result-value">Content allowed</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        contentDiv.innerHTML = html;
+    }
+
+    showError(message) {
+        const contentDiv = document.getElementById('resultContent');
+        contentDiv.innerHTML = `
+            <div class="result-status warning">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Test Error</span>
+            </div>
+            <div class="result-details">
+                <div class="result-item">
+                    <div class="result-label">Error</div>
+                    <div class="result-value">${message}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    formatAction(action) {
+        const actions = {
+            'block_ip': 'Block IP Address',
+            'log_and_alert': 'Log & Send Alert',
+            'log_and_monitor': 'Log & Monitor',
+            'allow': 'Allow (Log Only)'
+        };
+        return actions[action] || action || 'Unknown';
+    }
+}
+
+// Initialize the API test modal
+let apiTestModal;
+document.addEventListener('DOMContentLoaded', function() {
+    apiTestModal = new ApiTestModal();
+});
+
+// Function to show the modal (called from the Check button)
+function showApiTestModal() {
+    if (apiTestModal) {
+        apiTestModal.show();
+    }
+}
+</script>

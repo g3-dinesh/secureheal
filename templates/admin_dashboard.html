@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SecureHeal</title>
+    <style>
+        /* Dashboard Styles - Enhanced for Admin */
+        :root {
+          --sidebar-width: 250px;
+          --sidebar-collapsed-width: 70px;
+          --header-height: 70px;
+          --primary-color: #6c63ff;
+          --primary-dark: #5a52d9;
+          --primary-light: #8a84ff;
+          --secondary-color: #ff6b6b;
+          --accent-color: #4ecdc4;
+          --success-color: #4ecdc4;
+          --warning-color: #ffbe0b;
+          --danger-color: #ff6b6b;
+          --info-color: #3a86ff;
+          --background-dark: #121212;
+          --background-light: #1e1e1e;
+          --background-lighter: #2d2d2d;
+          --text-primary: #ffffff;
+          --text-secondary: #d1d1d1;
+          --text-tertiary: #a0a0a0;
+          --border-color: #333333;
+          --shadow-color: rgba(0, 0, 0, 0.3);
+          --card-bg: #1e1e1e;
+          --input-bg: #2d2d2d;
+          --transition-speed: 0.3s;
+          --stat-value-color: #ffffff;
+          --chart-line-color: #7ed9d2;
+          --chart-area-color: rgba(126, 217, 210, 0.3);
+          --chart-grid-color: rgba(255, 255, 255, 0.2);
+          --chart-text-color: rgba(255, 255, 255, 0.9);
+          /* Admin specific colors */
+          --admin-primary: #8b5cf6;
+          --admin-secondary: #06d6a0;
+          --revenue-color: #ffd60a;
+          --growth-color: #06ffa5;
+        }
+
+        .dashboard-body {
+          background-color: var(--background-dark);
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          overflow-x: hidden;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .dashboard-container {
+          display: flex;
+          flex: 1;
+        }
+
+        /* Enhanced Sidebar for Admin */
+        .sidebar {
+          width: var(--sidebar-width);
+          background: linear-gradient(180deg, var(--background-light) 0%, #1a1a2e 100%);
+          border-right: 1px solid var(--border-color);
+          height: 100vh;
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 100;
+          transition: width var(--transition-speed) ease;
+          display: flex;
+          flex-direction: column;
+          box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar.collapsed {
+          width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar-header {
+          height: var(--header-height);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 1.5rem;
+          border-bottom: 1px solid var(--border-color);
+          background: linear-gradient(90deg, var(--admin-primary), var(--primary-color));
+        }
+
+        .sidebar-header .logo {
+          display: flex;
+          align-items: center;
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: var(--text-primary);
+          overflow: hidden;
+        }
+
+        .sidebar-header .logo i {
+          color: #ffffff;
+          margin-right: 0.75rem;
+          font-size: 1.5rem;
+        }
+
+        .admin-badge {
+          background: var(--admin-secondary);
+          color: var(--background-dark);
+          padding: 0.25rem 0.5rem;
+          border-radius: 1rem;
+          font-size: 0.75rem;
+          font-weight: 600;
+          margin-left: 0.5rem;
+        }
+
+        .sidebar-toggle {
+          background: none;
+          border: none;
+          color: var(--text-primary);
+          font-size: 1.25rem;
+          cursor: pointer;
+          transition: color var(--transition-speed) ease;
+        }
+
+        .sidebar-toggle:hover {
+          color: var(--admin-secondary);
+        }
+
+        .sidebar-content {
+          flex: 1;
+          overflow-y: auto;
+          padding: 1.5rem 0;
+        }
+
+        .sidebar-menu ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        .sidebar-menu li {
+          margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+          display: flex;
+          align-items: center;
+          padding: 0.75rem 1.5rem;
+          color: var(--text-secondary);
+          text-decoration: none;
+          transition: all var(--transition-speed) ease;
+          border-left: 3px solid transparent;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+
+        .sidebar-menu a i {
+          font-size: 1.25rem;
+          margin-right: 1rem;
+          min-width: 1.25rem;
+          text-align: center;
+        }
+
+        .sidebar-menu a:hover {
+          color: var(--text-primary);
+          background-color: rgba(139, 92, 246, 0.1);
+          border-left-color: var(--admin-primary);
+        }
+
+        .sidebar-menu li.active a {
+          color: var(--admin-primary);
+          background-color: rgba(139, 92, 246, 0.15);
+          border-left-color: var(--admin-primary);
+        }
+
+        .sidebar.collapsed .sidebar-menu a span {
+          opacity: 0;
+          width: 0;
+        }
+
+        .sidebar-footer {
+          padding: 1.5rem;
+          border-top: 1px solid var(--border-color);
+        }
+
+        .logout-btn {
+          display: flex;
+          align-items: center;
+          color: var(--text-secondary);
+          text-decoration: none;
+          transition: color var(--transition-speed) ease;
+        }
+
+        .logout-btn i {
+          font-size: 1.25rem;
+          margin-right: 1rem;
+        }
+
+        .logout-btn:hover {
+          color: var(--danger-color);
+        }
+
+        .sidebar.collapsed .logout-btn span {
+          display: none;
+        }
+
+        /* Dashboard Main Content */
+        .dashboard-main {
+          flex: 1;
+          margin-left: var(--sidebar-width);
+          transition: margin-left var(--transition-speed) ease;
+        }
+
+        .sidebar.collapsed ~ .dashboard-main {
+          margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* Enhanced Dashboard Header */
+        .dashboard-header {
+          height: var(--header-height);
+          background: linear-gradient(90deg, var(--background-light), var(--background-lighter));
+          border-bottom: 1px solid var(--border-color);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 1.5rem;
+          position: sticky;
+          top: 0;
+          z-index: 99;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-search {
+          position: relative;
+          width: 350px;
+        }
+
+        .header-search i {
+          position: absolute;
+          left: 1rem;
+          top: 50%;
+          transform: translateY(-50%);
+          color: var(--text-tertiary);
+        }
+
+        .header-search input {
+          width: 100%;
+          padding: 0.5rem 1rem 0.5rem 2.5rem;
+          border-radius: 2rem;
+          background-color: var(--background-lighter);
+          border: 1px solid var(--border-color);
+          color: var(--text-primary);
+          transition: all var(--transition-speed) ease;
+        }
+
+        .header-search input:focus {
+          outline: none;
+          border-color: var(--admin-primary);
+          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .header-actions {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .real-time-stats {
+          display: flex;
+          gap: 1.5rem;
+          align-items: center;
+        }
+
+        .real-time-stat {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 0.5rem 1rem;
+          background: rgba(139, 92, 246, 0.1);
+          border-radius: 0.5rem;
+          border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .real-time-stat .value {
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: var(--admin-primary);
+        }
+
+        .real-time-stat .label {
+          font-size: 0.75rem;
+          color: var(--text-secondary);
+          text-transform: uppercase;
+        }
+
+        .notifications {
+          position: relative;
+        }
+
+        .notification-btn {
+          background: none;
+          border: none;
+          color: var(--text-secondary);
+          font-size: 1.25rem;
+          cursor: pointer;
+          transition: color var(--transition-speed) ease;
+          position: relative;
+        }
+
+        .notification-btn:hover {
+          color: var(--text-primary);
+        }
+
+        .badge {
+          position: absolute;
+          top: -5px;
+          right: -5px;
+          background-color: var(--danger-color);
+          color: white;
+          font-size: 0.75rem;
+          font-weight: 600;
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .user-profile {
+          position: relative;
+        }
+
+        .profile-btn {
+          background: none;
+          border: none;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          cursor: pointer;
+          padding: 0.5rem;
+          border-radius: 0.375rem;
+          transition: background-color var(--transition-speed) ease;
+        }
+
+        .profile-btn:hover {
+          background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .profile-btn img {
+          width: 2.5rem;
+          height: 2.5rem;
+          border-radius: 50%;
+          object-fit: cover;
+          border: 2px solid var(--admin-primary);
+        }
+
+        .profile-btn .user-info {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .profile-btn .user-name {
+          color: var(--text-primary);
+          font-weight: 600;
+          font-size: 0.9rem;
+        }
+
+        .profile-btn .user-role {
+          color: var(--admin-primary);
+          font-size: 0.75rem;
+          font-weight: 500;
+        }
+
+        .profile-btn i {
+          color: var(--text-tertiary);
+          font-size: 0.75rem;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+          padding: 2rem;
+          background: linear-gradient(135deg, var(--background-dark) 0%, #1a1a2e 100%);
+          min-height: calc(100vh - var(--header-height));
+        }
+
+        .page-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 2rem;
+          color: white;
+        }
+
+        .page-header h1 {
+          margin: 0;
+          font-size: 2rem;
+          font-weight: 700;
+          background: linear-gradient(45deg, var(--admin-primary), var(--admin-secondary));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .page-actions {
+          display: flex;
+          gap: 1rem;
+        }
+
+        /* Enhanced Stats Cards */
+        .stats-cards {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 1.5rem;
+          margin-bottom: 2rem;
+        }
+
+        .stat-card {
+          background: linear-gradient(135deg, var(--background-light) 0%, var(--background-lighter) 100%);
+          border-radius: 1rem;
+          border: 1px solid var(--border-color);
+          overflow: hidden;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+          transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        .stat-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-card.revenue {
+          border-top: 3px solid var(--revenue-color);
+          background: linear-gradient(135deg, var(--background-light) 0%, rgba(255, 214, 10, 0.1) 100%);
+        }
+
+        .stat-card.users {
+          border-top: 3px solid var(--admin-primary);
+          background: linear-gradient(135deg, var(--background-light) 0%, rgba(139, 92, 246, 0.1) 100%);
+        }
+
+        .stat-card.security {
+          border-top: 3px solid var(--danger-color);
+          background: linear-gradient(135deg, var(--background-light) 0%, rgba(255, 107, 107, 0.1) 100%);
+        }
+
+        .stat-card.performance {
+          border-top: 3px solid var(--admin-secondary);
+          background: linear-gradient(135deg, var(--background-light) 0%, rgba(6, 214, 160, 0.1) 100%);
+        }
+
+        .stat-card-content {
+          padding: 1.5rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+
+        .stat-card-info h3 {
+          font-size: 0.875rem;
+          color: var(--text-secondary);
+          margin: 0 0 0.5rem;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+          font-size: 2.5rem;
+          font-weight: 700;
+          margin: 0;
+          line-height: 1.2;
+          color: var(--stat-value-color);
+          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card-icon {
+          width: 3.5rem;
+          height: 3.5rem;
+          border-radius: 1rem;
+          background: linear-gradient(45deg, var(--admin-primary), var(--primary-color));
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.75rem;
+          box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .revenue .stat-card-icon {
+          background: linear-gradient(45deg, var(--revenue-color), #ffaa00);
+          box-shadow: 0 4px 15px rgba(255, 214, 10, 0.3);
+        }
+
+        .security .stat-card-icon {
+          background: linear-gradient(45deg, var(--danger-color), #ff4757);
+          box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .performance .stat-card-icon {
+          background: linear-gradient(45deg, var(--admin-secondary), #00d2d3);
+          box-shadow: 0 4px 15px rgba(6, 214, 160, 0.3);
+        }
+
+        .stat-card-footer {
+          padding: 1rem 1.5rem;
+          background-color: rgba(0, 0, 0, 0.3);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .stat-change {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+          font-size: 0.875rem;
+          font-weight: 600;
+        }
+
+        .stat-change.positive {
+          color: var(--growth-color);
+        }
+
+        .stat-change.negative {
+          color: var(--danger-color);
+        }
+
+        .stat-period {
+          font-size: 0.75rem;
+          color: var(--text-tertiary);
+        }
+
+        /* Dashboard Row */
+        .dashboard-row {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+          gap: 1.5rem;
+          margin-bottom: 2rem;
+        }
+
+        /* Enhanced Dashboard Cards */
+        .dashboard-card {
+          background: linear-gradient(135deg, var(--background-light) 0%, var(--background-lighter) 100%);
+          border-radius: 1rem;
+          border: 1px solid var(--border-color);
+          margin-bottom: 2rem;
+          overflow: hidden;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+          color: white;
+          transition: transform var(--transition-speed) ease;
+        }
+
+        .dashboard-card:hover {
+          transform: translateY(-2px);
+        }
+
+        .card-header {
+          padding: 1.5rem;
+          border-bottom: 1px solid var(--border-color);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), rgba(6, 214, 160, 0.1));
+        }
+
+        .card-header h2 {
+          margin: 0;
+          font-size: 1.25rem;
+          color: var(--text-primary);
+          font-weight: 600;
+        }
+
+        .card-actions {
+          display: flex;
+          gap: 0.75rem;
+        }
+
+        .card-body {
+          padding: 1.5rem;
+          color: white;
+        }
+
+        .chart-card .card-body {
+          height: 350px;
+        }
+
+        /* Enhanced Tables */
+        .table-responsive {
+          overflow-x: auto;
+          border-radius: 0.5rem;
+        }
+
+        .data-table {
+          width: 100%;
+          border-collapse: collapse;
+          background: var(--background-lighter);
+          border-radius: 0.5rem;
+          overflow: hidden;
+        }
+
+        .data-table th,
+        .data-table td {
+          padding: 1rem;
+          text-align: left;
+          border-bottom: 1px solid var(--border-color);
+          color: white;
+        }
+
+        .data-table th {
+          font-weight: 600;
+          color: var(--text-secondary);
+          font-size: 0.875rem;
+          text-transform: uppercase;
+          background: linear-gradient(90deg, rgba(139, 92, 246, 0.2), rgba(6, 214, 160, 0.2));
+          letter-spacing: 0.5px;
+        }
+
+        .data-table tr:last-child td {
+          border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+          background-color: rgba(139, 92, 246, 0.1);
+        }
+
+        .table-actions {
+          display: flex;
+          gap: 0.5rem;
+        }
+
+        .status-badge {
+          display: inline-block;
+          padding: 0.25rem 0.75rem;
+          border-radius: 1rem;
+          font-size: 0.75rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .status-badge.active {
+          background-color: rgba(6, 214, 160, 0.2);
+          color: var(--admin-secondary);
+          border: 1px solid var(--admin-secondary);
+        }
+
+        .status-badge.inactive {
+          background-color: rgba(255, 107, 107, 0.2);
+          color: var(--danger-color);
+          border: 1px solid var(--danger-color);
+        }
+
+        .status-badge.premium {
+          background-color: rgba(255, 214, 10, 0.2);
+          color: var(--revenue-color);
+          border: 1px solid var(--revenue-color);
+        }
+
+        /* Alert Cards */
+        .alert-list {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          max-height: 400px;
+          overflow-y: auto;
+        }
+
+        .alert-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 1rem;
+          padding: 1rem;
+          background: var(--background-lighter);
+          border-radius: 0.5rem;
+          border-left: 4px solid var(--info-color);
+          transition: all var(--transition-speed) ease;
+        }
+
+        .alert-item:hover {
+          background: rgba(139, 92, 246, 0.1);
+          transform: translateX(5px);
+        }
+
+        .alert-item.security {
+          border-left-color: var(--danger-color);
+        }
+
+        .alert-item.performance {
+          border-left-color: var(--warning-color);
+        }
+
+        .alert-item.system {
+          border-left-color: var(--admin-secondary);
+        }
+
+        .alert-icon {
+          width: 2.5rem;
+          height: 2.5rem;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.25rem;
+          flex-shrink: 0;
+        }
+
+        .alert-icon.security {
+          background-color: rgba(255, 107, 107, 0.2);
+          color: var(--danger-color);
+        }
+
+        .alert-icon.performance {
+          background-color: rgba(255, 190, 11, 0.2);
+          color: var(--warning-color);
+        }
+
+        .alert-icon.system {
+          background-color: rgba(6, 214, 160, 0.2);
+          color: var(--admin-secondary);
+        }
+
+        .alert-content {
+          flex: 1;
+        }
+
+        .alert-content h4 {
+          font-size: 1rem;
+          margin: 0 0 0.25rem;
+          color: var(--text-primary);
+        }
+
+        .alert-content p {
+          font-size: 0.875rem;
+          color: var(--text-secondary);
+          margin: 0 0 0.5rem;
+        }
+
+        .alert-time {
+          font-size: 0.75rem;
+          color: var(--text-tertiary);
+        }
+
+        /* Button Styles */
+        .btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          padding: 0.5rem 1rem;
+          border-radius: 0.5rem;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all var(--transition-speed) ease;
+          border: none;
+          text-decoration: none;
+        }
+
+        .btn-primary {
+          background: linear-gradient(45deg, var(--admin-primary), var(--primary-color));
+          color: white;
+          box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-outline {
+          background-color: transparent;
+          border: 1px solid var(--border-color);
+          color: var(--text-secondary);
+        }
+
+        .btn-outline:hover {
+          border-color: var(--admin-primary);
+          color: var(--admin-primary);
+          background: rgba(139, 92, 246, 0.1);
+        }
+
+        .btn-small {
+          padding: 0.25rem 0.75rem;
+          font-size: 0.875rem;
+        }
+
+        .btn-icon {
+          width: 2rem;
+          height: 2rem;
+          padding: 0;
+          border-radius: 0.375rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: transparent;
+          color: var(--text-secondary);
+          border: 1px solid var(--border-color);
+        }
+
+        .btn-icon:hover {
+          background-color: rgba(139, 92, 246, 0.1);
+          color: var(--admin-primary);
+          border-color: var(--admin-primary);
+        }
+
+        /* Media Queries */
+        @media (max-width: 992px) {
+          .sidebar {
+            width: var(--sidebar-collapsed-width);
+          }
+
+          .dashboard-main {
+            margin-left: var(--sidebar-collapsed-width);
+          }
+
+          .real-time-stats {
+            display: none;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .dashboard-header {
+            flex-direction: column;
+            height: auto;
+            min-height: var(--header-height);
+            padding: 0.75rem 1rem;
+          }
+
+          .header-search {
+            width: 100%;
+            order: 2;
+            margin-top: 0.5rem;
+          }
+
+          .header-actions {
+            width: auto;
+            justify-content: flex-end;
+          }
+
+          .stats-cards {
+            grid-template-columns: 1fr;
+          }
+
+          .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+          }
+
+          .page-actions {
+            width: 100%;
+            justify-content: space-between;
+          }
+        }
+
+        @media (max-width: 576px) {
+          .dashboard-content {
+            padding: 1rem;
+          }
+        }
+
+        /* Loading Animation */
+        .loading {
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          border: 3px solid rgba(139, 92, 246, 0.3);
+          border-radius: 50%;
+          border-top-color: var(--admin-primary);
+          animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+          width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+          background: var(--background-lighter);
+        }
+
+        ::-webkit-scrollbar-thumb {
+          background: var(--admin-primary);
+          border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+          background: var(--primary-color);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureHeal</span>
+                    <span class="admin-badge">ADMIN</span>
+                </div>
+                <button class="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <div class="sidebar-content">
+                <nav class="sidebar-menu">
+                    <ul>
+                        <li class="active">
+                            <a href="/admin/dashboard">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/admin/users">
+                                <i class="fas fa-users"></i>
+                                <span>User Management</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/admin/rules">
+                                <i class="fas fa-shield-virus"></i>
+                                <span>Rules Overview</span>
+                            </a>
+                        </li>
+                  
+                        <li>
+                            <a href="/admin/reports">
+                                <i class="fas fa-file-alt"></i>
+                                <span>Reports</span>
+                            </a>
+                        </li>
+                         <li>
+                            <a href="/admin/complaints">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Complaints</span>
+                            </a>
+                        </li>
+                   
+                    </ul>
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <a href="/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-header">
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search users, logs, analytics...">
+                </div>
+                <div class="header-actions">
+                    <div class="real-time-stats">
+                        <div class="real-time-stat">
+                            <div class="value" id="activeUsers">{{ total_users }}</div>
+                            <div class="label">Active Users</div>
+                        </div>
+                        <div class="real-time-stat">
+                            <div class="value" id="apiCalls">0</div>
+                            <div class="label">API Calls Today</div>
+                        </div>
+                        <div class="real-time-stat">
+                            <div class="value" id="threatsBlocked">0</div>
+                            <div class="label">Threats Blocked</div>
+                        </div>
+                    </div>
+                    <div class="notifications">
+                        <button class="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge">{{ recent_alerts|length }}</span>
+                        </button>
+                    </div>
+                    <div class="user-profile">
+                        <button class="profile-btn">
+                            <img src="https://via.placeholder.com/150" alt="Admin Avatar">
+                            <div class="user-info">
+                                <span class="user-name">{{ user.name }}</span>
+                                <span class="user-role">{{ user.role }}</span>
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="page-header">
+                    <h1>Admin Dashboard</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-outline btn-small">
+                            <i class="fas fa-download"></i>
+                            <span>Export Report</span>
+                        </button>
+                        <button class="btn btn-primary btn-small" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-cards">
+                    <div class="stat-card revenue">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>Monthly Revenue</h3>
+                                <p class="stat-value">${{ "{:,}".format(monthly_revenue) }}</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-footer">
+                            <span class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ "%.1f"|format(revenue_growth) }}%
+                            </span>
+                            <span class="stat-period">vs last month</span>
+                        </div>
+                    </div>
+                    <div class="stat-card users">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>Total Users</h3>
+                                <p class="stat-value">{{ "{:,}".format(total_users) }}</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-footer">
+                            <span class="stat-change {% if user_growth >= 0 %}positive{% else %}negative{% endif %}">
+                                <i class="fas fa-arrow-{% if user_growth >= 0 %}up{% else %}down{% endif %}"></i> {{ user_growth }}%
+                            </span>
+                            <span class="stat-period">vs last month</span>
+                        </div>
+                    </div>
+                    <div class="stat-card security">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>Threats Detected</h3>
+                                <p class="stat-value">{{ "{:,}".format(total_malicious_logs) }}</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-shield-virus"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-footer">
+                            <span class="stat-change {% if threat_growth >= 0 %}negative{% else %}positive{% endif %}">
+                                <i class="fas fa-arrow-{% if threat_growth >= 0 %}up{% else %}down{% endif %}"></i> {{ threat_growth }}%
+                            </span>
+                            <span class="stat-period">vs last month</span>
+                        </div>
+                    </div>
+                    <div class="stat-card performance">
+                        <div class="stat-card-content">
+                            <div class="stat-card-info">
+                                <h3>Total API Keys</h3>
+                                <p class="stat-value">{{ "{:,}".format(total_api_keys) }}</p>
+                            </div>
+                            <div class="stat-card-icon">
+                                <i class="fas fa-key"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-footer">
+                            <span class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> {{ "%.1f"|format(log_growth) }}%
+                            </span>
+                            <span class="stat-period">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-row">
+                    <div class="dashboard-card chart-card">
+                        <div class="card-header">
+                            <h2>Revenue Trends</h2>
+                            <div class="card-actions">
+                                <button class="btn btn-outline btn-small" onclick="changeRevenueChart('month')">Month</button>
+                                <button class="btn btn-outline btn-small" onclick="changeRevenueChart('quarter')">Quarter</button>
+                                <button class="btn btn-outline btn-small" onclick="changeRevenueChart('year')">Year</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card chart-card">
+                        <div class="card-header">
+                            <h2>User Activity</h2>
+                            <div class="card-actions">
+                                <button class="btn btn-icon">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="userActivityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-row">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h2>Threat Detection Overview</h2>
+                            <div class="card-actions">
+                                <button class="btn btn-outline btn-small">
+                                    <i class="fas fa-filter"></i>
+                                    <span>Filter</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="threatChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h2>System Alerts</h2>
+                            <div class="card-actions">
+                                <button class="btn btn-primary btn-small">
+                                    <span>View All</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert-list">
+                                {% for alert in recent_alerts %}
+                                <div class="alert-item {{ alert.type }}">
+                                    <div class="alert-icon {{ alert.type }}">
+                                        <i class="fas fa-{% if alert.type == 'security' %}shield-virus{% elif alert.type == 'performance' %}tachometer-alt{% else %}server{% endif %}"></i>
+                                    </div>
+                                    <div class="alert-content">
+                                        <h4>{{ alert.message }}</h4>
+                                        <p>{{ alert.details }}</p>
+                                        <span class="alert-time">{{ alert.timestamp }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>Top Customers</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-outline btn-small">
+                                <i class="fas fa-download"></i>
+                                <span>Export</span>
+                            </button>
+                            <button class="btn btn-primary btn-small">
+                                <span>View All</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Email</th>
+                                        <th>API Calls</th>
+                                        <th>Plan</th>
+                                        <th>Last Activity</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for customer in top_customers %}
+                                    <tr>
+                                        <td>{{ customer.name }}</td>
+                                        <td>{{ customer.email }}</td>
+                                        <td>{{ "{:,}".format(customer.api_calls) }}</td>
+                                        <td>
+                                            <span class="status-badge {% if customer.plan == 'Premium' %}premium{% else %}active{% endif %}">
+                                                {{ customer.plan }}
+                                            </span>
+                                        </td>
+                                        <td>{{ customer.last_activity }}</td>
+                                        <td>
+                                            <span class="status-badge active">Active</span>
+                                        </td>
+                                        <td>
+                                            <div class="table-actions">
+                                                <button class="btn btn-icon" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-icon" title="Send Message">
+                                                    <i class="fas fa-envelope"></i>
+                                                </button>
+                                                <button class="btn btn-icon" title="Manage Account">
+                                                    <i class="fas fa-cog"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Toggle sidebar
+            const sidebarToggle = document.querySelector('.sidebar-toggle');
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function () {
+                    document.querySelector('.sidebar').classList.toggle('collapsed');
+                });
+            }
+
+            // Initialize charts
+            initializeCharts();
+            
+            // Update real-time stats
+            updateRealTimeStats();
+            setInterval(updateRealTimeStats, 30000); // Update every 30 seconds
+        });
+
+        function initializeCharts() {
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart');
+            if (revenueCtx) {
+                new Chart(revenueCtx, {
+                    type: 'line',
+                    data: {
+                        labels: {{ revenue_labels | tojson }},
+                        datasets: [{
+                            label: 'Revenue ($)',
+                            data: {{ revenue_data | tojson }},
+                            fill: true,
+                            backgroundColor: 'rgba(255, 214, 10, 0.2)',
+                            borderColor: 'rgba(255, 214, 10, 1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(255, 214, 10, 1)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                ticks: { 
+                                    color: 'rgba(255, 255, 255, 0.7)',
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                ticks: { color: 'rgba(255, 255, 255, 0.7)' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // User Activity Chart
+            const userActivityCtx = document.getElementById('userActivityChart');
+            if (userActivityCtx) {
+                new Chart(userActivityCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: {{ user_activity_labels | tojson }},
+                        datasets: [{
+                            label: 'API Calls',
+                            data: {{ user_activity_data | tojson }},
+                            backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                            borderColor: 'rgba(139, 92, 246, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                ticks: { color: 'rgba(255, 255, 255, 0.7)' }
+                            },
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                ticks: { color: 'rgba(255, 255, 255, 0.7)' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Threat Detection Chart
+            const threatCtx = document.getElementById('threatChart');
+            if (threatCtx) {
+                new Chart(threatCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: {{ threat_labels | tojson }},
+                        datasets: [{
+                            data: {{ threat_data | tojson }},
+                            backgroundColor: [
+                                'rgba(255, 107, 107, 0.8)',
+                                'rgba(255, 190, 11, 0.8)',
+                                'rgba(6, 214, 160, 0.8)',
+                                'rgba(139, 92, 246, 0.8)',
+                                'rgba(58, 134, 255, 0.8)',
+                                'rgba(255, 159, 64, 0.8)',
+                                'rgba(255, 99, 132, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(255, 107, 107, 1)',
+                                'rgba(255, 190, 11, 1)',
+                                'rgba(6, 214, 160, 1107,107,1)',
+                                'rgba(255,190,11,1)',
+                                'rgba(6,214,160,1)',
+                                'rgba(139,92,246,1)',
+                                'rgba(58,134,255,1)',
+                                'rgba(255,159,64,1)',
+                                'rgba(255,99,132,1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: { color: 'rgba(255, 255, 255, 0.7)' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateRealTimeStats() {
+            fetch('/api/admin/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('activeUsers').textContent = data.active_users || 0;
+                    document.getElementById('apiCalls').textContent = data.api_calls_today || 0;
+                    document.getElementById('threatsBlocked').textContent = data.threats_blocked_today || 0;
+                })
+                .catch(error => console.error('Error updating stats:', error));
+        }
+
+        function refreshDashboard() {
+            const refreshBtn = document.querySelector('.btn-primary');
+            const originalText = refreshBtn.innerHTML;
+            refreshBtn.innerHTML = '<div class="loading"></div> Refreshing...';
+            refreshBtn.disabled = true;
+
+            // Simulate refresh
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        function changeRevenueChart(period) {
+            // Update chart based on period
+            fetch(`/api/admin/revenue-analytics?period=${period}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Update chart with new data
+                    console.log('Revenue data for', period, data);
+                })
+                .catch(error => console.error('Error updating revenue chart:', error));
+        }
+
+        // Global helper functions
+        function viewCustomerDetails(email) {
+            window.location.href = `/admin/customers/${email}`;
+        }
+
+        function sendMessage(email) {
+            // Open message modal or redirect to messaging system
+            console.log('Send message to:', email);
+        }
+
+        function manageAccount(email) {
+            window.location.href = `/admin/users/${email}/manage`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureHeal - Your Website's Ultimate Defense</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>SecureHeal</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/" class="active">Home</a></li>
+                <li><a href="/pricing">Pricing</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="/login" class="btn btn-outline">Login</a>
+                <a href="/register" class="btn btn-primary">Register</a>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Welcome to SecureHeal – Your Website's Ultimate Defense Against Cyber Threats</h1>
+                <p>At SecureHeal, we understand the risks that websites face in today's ever-evolving digital landscape. Cyber attacks are becoming more sophisticated, and traditional security systems often fail to keep up with emerging threats. That's where our Self-Healing Security API comes in.</p>
+                <div class="hero-buttons">
+                    <a href="/register" class="btn btn-primary btn-large">Get Started</a>
+                    <a href="/pricing" class="btn btn-secondary btn-large">Buy API Key</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="{{ url_for('static', filename='images/1.jpg') }}" alt="Security Shield">
+            </div>
+        </section>
+
+        <!-- Why Choose Section -->
+        <section class="why-choose" id="features">
+            <h2>Why Choose SecureHeal?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-virus"></i>
+                    </div>
+                    <h3>Automatic Protection</h3>
+                    <p>SecureHeal proactively detects and neutralizes attacks in real-time. Whether it's an SQL injection, XSS, DDoS, or any other threat, our system instantly responds, ensuring your website remains safe.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Adaptive Defense</h3>
+                    <p>Our AI-powered engine learns from each attack and continuously improves its protection strategies. The more attacks it faces, the stronger it gets.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <h3>Seamless Integration</h3>
+                    <p>With just a simple API key, integrate SecureHeal into your website. No need to modify existing code; the API works behind the scenes, providing robust protection.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Complete Transparency</h3>
+                    <p>Every attack, detection, and healing event is logged and available for you and your cybersecurity team to review through our intuitive dashboard.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>24/7 Monitoring</h3>
+                    <p>Our system is designed to protect your website 24/7, without interruption. Whether you're online or offline, SecureHeal keeps your assets safe.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Features Section -->
+        <section class="key-features">
+            <h2>Key Features</h2>
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h3>SQL Injection Protection</h3>
+                        <p>Automatically detects and blocks SQL injection attempts before they compromise your data.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h3>XSS and Cross-Site Attacks</h3>
+                        <p>Blocks malicious scripts aimed at hijacking user sessions or stealing sensitive data.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h3>DDoS Mitigation</h3>
+                        <p>Detects unusual traffic patterns and stops DDoS attacks before they cause downtime.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-upload"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h3>File Upload Safety</h3>
+                        <p>Ensures that file uploads are scanned for malicious content, preventing malware attacks.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h3>Zero-Day Protection</h3>
+                        <p>Thanks to machine learning and AI, SecureHeal can protect against even previously unknown attacks by identifying abnormal behaviors.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="how-it-works" id="how-it-works">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h3>Register and Get Your API Key</h3>
+                    <p>Sign up and get your unique API key instantly.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3>Integrate with Ease</h3>
+                    <p>Add the API key to your website's backend and let SecureHeal take care of the rest.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>Monitor and Heal</h3>
+                    <p>With real-time logs and attack reports on your personal dashboard, you'll always know the health of your website.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Preview Section -->
+        <section class="pricing-preview">
+            <h2>Pricing Plans</h2>
+            <div class="pricing-cards">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Free</h3>
+                        <div class="price">₹0<span>/month</span></div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Basic logging</li>
+                        <li><i class="fas fa-check"></i> Up to 500 requests/month</li>
+                        <li><i class="fas fa-check"></i> Community support</li>
+                        <li><i class="fas fa-times"></i> Advanced dashboard</li>
+                        <li><i class="fas fa-times"></i> Email alerts</li>
+                    </ul>
+                    <a href="/register" class="btn btn-outline btn-block">Get Started</a>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="pricing-badge">Popular</div>
+                    <div class="pricing-header">
+                        <h3>Pro</h3>
+                        <div class="price">₹999<span>/month</span></div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Full access</li>
+                        <li><i class="fas fa-check"></i> Unlimited requests</li>
+                        <li><i class="fas fa-check"></i> Advanced dashboard</li>
+                        <li><i class="fas fa-check"></i> Email alerts</li>
+                        <li><i class="fas fa-check"></i> Priority support</li>
+                    </ul>
+                    <a href="/register" class="btn btn-primary btn-block">Subscribe Now</a>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Enterprise</h3>
+                        <div class="price">Custom</div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Everything in Pro</li>
+                        <li><i class="fas fa-check"></i> Team features</li>
+                        <li><i class="fas fa-check"></i> Custom integrations</li>
+                        <li><i class="fas fa-check"></i> Dedicated support</li>
+                        <li><i class="fas fa-check"></i> SLA guarantees</li>
+                    </ul>
+                    <a href="/contact" class="btn btn-outline btn-block">Contact Sales</a>
+                </div>
+            </div>
+            <div class="pricing-cta">
+                <a href="/pricing" class="btn btn-secondary">View Full Pricing Details</a>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta">
+            <div class="cta-content">
+                <h2>Try It Today</h2>
+                <p>Don't wait for a cyber attack to compromise your data. Protect your website with SecureHeal and ensure it stays secure against the most dangerous threats on the web.</p>
+                <div class="cta-buttons">
+                    <a href="/register" class="btn btn-primary btn-large">Register Now</a>
+                    <a href="/pricing" class="btn btn-outline btn-large">Explore Features</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Partners Section -->
+        <section class="partners">
+            <h2>Trusted By</h2>
+            <div class="partner-logos">
+                <div class="partner-logo">
+                    <img src="{{ url_for('static', filename='images/partner1.svg') }}" alt="Partner 1">
+                </div>
+                <div class="partner-logo">
+                    <img src="{{ url_for('static', filename='images/partner2.svg') }}" alt="Partner 2">
+                </div>
+                <div class="partner-logo">
+                    <img src="{{ url_for('static', filename='images/partner3.svg') }}" alt="Partner 3">
+                </div>
+                <div class="partner-logo">
+                    <img src="{{ url_for('static', filename='images/partner4.svg') }}" alt="Partner 4">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>SecureHeal</span>
+            </div>
+            <div class="footer-links">
+                <div class="footer-column">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Product</h3>
+                    <ul>
+                        <li><a href="#">Features</a></li>
+                        <li><a href="#">Pricing</a></li>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">API Reference</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Community</a></li>
+                        <li><a href="#">Status</a></li>
+                        <li><a href="#">Security</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="#">GDPR</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 SecureHeal. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
+
